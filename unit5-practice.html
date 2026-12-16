@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unit 5 Practice</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fff;
+      --footer: #f0f0f5;
+      --ink: #171c20;
+      --muted: #636b71;
+      --line: #24292d;
+      --soft-line: #d9dddf;
+      --blue: #3d3eaf;
+      --blue-hover: #2d2e92;
+      --blue-pale: #f1f1ff;
+      --green: #226242;
+      --green-pale: #edf5ee;
+      --red: #8b342b;
+      --red-pale: #fbefed;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; margin: 0; }
+    body { background: var(--paper); color: var(--ink); font: 14px/1.5 var(--sans); }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #7880dc; outline-offset: 2px; }
+    .app-header {
+      min-height: 64px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 2px solid var(--line); background: #fff; position: relative; z-index: 5;
+    }
+    .assignment-title { font-size: 17px; font-weight: 650; letter-spacing: -.015em; }
+    .header-tools { display: flex; align-items: center; gap: 22px; }
+    .tool-button {
+      border: 0; color: var(--ink); background: transparent; font-size: 12px;
+      padding: 8px 4px; border-bottom: 1px solid transparent;
+    }
+    .tool-button:hover { border-bottom-color: var(--ink); }
+    .mode-screen { max-width: 850px; margin: 0 auto; padding: 62px 34px 80px; }
+    .course-line { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    h1 { margin: 0; font: 400 34px/1.15 var(--serif); letter-spacing: -.025em; }
+    .mode-description { color: var(--muted); max-width: 590px; margin: 10px 0 32px; }
+    .section-label {
+      margin: 30px 0 7px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+      font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+    }
+    .set-option {
+      display: grid; grid-template-columns: 1fr auto 22px; gap: 18px; align-items: center;
+      width: 100%; padding: 13px 5px; border: 0; border-bottom: 1px solid var(--soft-line);
+      color: var(--ink); background: white; text-align: left;
+    }
+    .set-option:hover, .set-option.selected { background: #f7f7fb; }
+    .set-name { font-size: 14px; font-weight: 600; }
+    .set-detail { color: var(--muted); font-size: 12px; }
+    .radio-mark { display: block; width: 17px; height: 17px; border: 1px solid #777f84; border-radius: 50%; }
+    .set-option.selected .radio-mark { border: 5px solid var(--blue); }
+    .study-actions { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+    .start-button {
+      min-height: 43px; padding: 0 16px; border: 1px solid var(--blue); border-radius: 3px;
+      background: var(--blue); color: white; font-size: 13px; font-weight: 650;
+    }
+    .start-button:hover { background: var(--blue-hover); }
+    .start-button.secondary { background: white; color: var(--blue); }
+    .start-button.secondary:hover { background: var(--blue-pale); }
+    .mode-footnote { max-width: 620px; margin-top: 28px; color: var(--muted); font-size: 11px; }
+    .practice-screen { height: calc(100vh - 132px); min-height: 440px; }
+    .workspace {
+      height: 100%; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(470px, 1fr);
+    }
+    .workspace.single-source { grid-template-columns: minmax(0, 1fr); }
+    .stimulus-pane {
+      overflow: auto; padding: 21px 26px 34px max(30px, calc((100vw - 1440px) / 2));
+      border-right: 1px solid #777f84; color: #252b30;
+    }
+    .stimulus-pane h2 { margin: 0 0 13px; font: 500 14px/1.35 var(--serif); }
+    .stimulus-copy { white-space: pre-wrap; font: 14px/1.58 var(--serif); }
+    .stimulus-credit { color: var(--muted); font: italic 12px/1.45 var(--serif); white-space: pre-wrap; margin-top: 11px; }
+    .stimulus-pane table { width: 100%; min-width: 440px; border-collapse: collapse; font-size: 11px; }
+    .stimulus-pane th, .stimulus-pane td { padding: 8px 7px; border-bottom: 1px solid var(--soft-line); text-align: left; }
+    .stimulus-pane th { font-weight: 650; background: #f4f5f5; }
+    .table-scroll { overflow-x: auto; }
+    .question-pane {
+      overflow-y: auto; padding: 18px max(25px, calc((100vw - 1440px) / 2)) 36px 24px;
+      max-width: 890px; width: 100%;
+    }
+    .single-source .question-pane { width: min(760px, 100%); margin: 0 auto; padding-right: 26px; }
+    .question-bar {
+      display: flex; align-items: center; gap: 12px; padding: 0 0 7px;
+      border-bottom: 1px solid var(--line); min-height: 33px;
+    }
+    .question-number {
+      display: inline-grid; place-items: center; align-self: stretch; min-width: 27px;
+      padding: 0 6px; color: white; background: #14181b; font-size: 14px; font-weight: 700;
+    }
+    .review-toggle {
+      border: 0; background: transparent; padding: 3px 5px; color: #343b40;
+      font-size: 12px; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .bookmark { width: 12px; height: 17px; display: inline-block; border: 1.5px solid currentColor; position: relative; }
+    .bookmark::after {
+      content: ""; position: absolute; bottom: -1px; left: 2px; width: 6px; height: 6px;
+      border-bottom: 1.5px solid currentColor; border-left: 1.5px solid currentColor; background: white; transform: rotate(-45deg) translateY(3px);
+    }
+    .review-toggle[aria-pressed="true"] { color: var(--blue); font-weight: 650; }
+    .question-prompt { margin: 14px 0 18px; font-size: 14px; line-height: 1.55; font-weight: 500; }
+    .answer-list { display: grid; gap: 10px; max-width: 680px; }
+    .answer-option {
+      width: 100%; min-height: 48px; display: grid; grid-template-columns: 26px 1fr; gap: 13px;
+      align-items: center; padding: 9px 11px; border: 1px solid #33383c; border-radius: 12px;
+      background: white; color: var(--ink); text-align: left; transition: background .18s, border-color .18s, transform .18s;
+    }
+    .answer-option:hover:not(:disabled) { background: #f8f8ff; border-color: var(--blue); transform: translateY(-1px); }
+    .answer-option:disabled { cursor: default; }
+    .answer-letter {
+      display: grid; place-items: center; width: 23px; height: 23px; border: 1.5px solid #33383c;
+      border-radius: 50%; font-size: 12px; font-weight: 700;
+    }
+    .answer-text { font-size: 13px; line-height: 1.45; }
+    .answer-option.is-correct { background: var(--green-pale); border-color: var(--green); color: #183f2c; }
+    .answer-option.is-correct .answer-letter { border-color: var(--green); }
+    .answer-option.is-wrong { background: var(--red-pale); border-color: var(--red); color: #712c26; }
+    .answer-option.is-wrong .answer-letter { border-color: var(--red); }
+    .answer-option.is-answer { outline: 2px solid #67a17c; outline-offset: 1px; }
+    .answer-feedback {
+      max-width: 680px; margin-top: 14px; padding: 10px 12px; border-left: 3px solid var(--green);
+      background: #f6faf6; font-size: 12px; animation: appear .22s ease-out both;
+    }
+    .answer-feedback.wrong { border-left-color: var(--red); background: #fff8f7; }
+    .answer-feedback strong { margin-right: 4px; }
+    .answer-continue { margin-left: 7px; border: 0; background: transparent; color: var(--blue); font-size: 11px; font-weight: 700; }
+    .answer-continue:hover { text-decoration: underline; }
+    .assessment-footer {
+      position: fixed; z-index: 4; bottom: 0; left: 0; right: 0; min-height: 68px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+      padding: 0 28px; border-top: 2px solid var(--line); background: var(--footer);
+    }
+    .footer-label { font: 700 15px/1 var(--serif); color: #263342; }
+    .footer-center { position: relative; }
+    .navigator-button {
+      min-width: 154px; border: 0; border-radius: 5px; background: #15191e; color: white;
+      font-size: 12px; font-weight: 650; padding: 9px 12px;
+    }
+    .footer-actions { justify-self: end; display: flex; gap: 9px; }
+    .nav-button {
+      min-width: 74px; min-height: 39px; padding: 0 14px; border: 1px solid var(--blue);
+      border-radius: 20px; background: var(--blue); color: white; font-size: 12px; font-weight: 650;
+    }
+    .nav-button.back { background: white; color: var(--blue); }
+    .nav-button:hover { background: var(--blue-hover); color: white; }
+    .nav-button:disabled { opacity: .38; cursor: default; }
+    .popover {
+      position: absolute; right: 18px; top: 54px; width: 235px; padding: 6px;
+      border: 1px solid #b8bec1; border-radius: 4px; background: white; box-shadow: 0 8px 24px #10182020;
+      z-index: 10;
+    }
+    .popover button {
+      display: block; width: 100%; text-align: left; border: 0; padding: 9px 10px;
+      background: white; color: var(--ink); font-size: 12px;
+    }
+    .popover button:hover { background: #f2f3f5; }
+    .settings-panel {
+      position: fixed; z-index: 12; right: 18px; top: 58px; width: 300px; padding: 16px;
+      border: 1px solid #aab1b5; border-radius: 4px; background: white; box-shadow: 0 10px 28px #10182025;
+    }
+    .settings-panel h2 { margin: 0 0 13px; font: 600 17px/1.2 var(--serif); }
+    .setting-row { display: flex; align-items: flex-start; gap: 9px; margin: 12px 0; font-size: 12px; }
+    .setting-row input { accent-color: var(--blue); margin-top: 3px; }
+    .settings-note { padding-top: 10px; border-top: 1px solid var(--soft-line); color: var(--muted); font-size: 11px; }
+    .jump-panel {
+      position: absolute; bottom: 53px; left: 50%; width: min(330px, calc(100vw - 30px)); padding: 12px;
+      border: 1px solid #aab1b5; border-radius: 5px; background: white; box-shadow: 0 8px 24px #10182020;
+      transform: translateX(-50%); z-index: 11;
+    }
+    .jump-title { margin: 0 0 9px; color: var(--muted); font-size: 11px; }
+    .jump-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; max-height: 230px; overflow: auto; }
+    .jump-grid button {
+      border: 1px solid var(--soft-line); background: white; color: var(--ink); border-radius: 3px; padding: 7px 3px; font-size: 11px;
+    }
+    .jump-grid button.current { color: white; background: var(--blue); border-color: var(--blue); }
+    .jump-grid button.answered { border-color: #83a68c; }
+    .finish-screen { max-width: 680px; margin: 0 auto; padding: 62px 28px; animation: appear .25s ease-out both; }
+    .finish-screen h1 { margin-bottom: 10px; }
+    .finish-line { color: var(--muted); }
+    .finish-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 25px; }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slide-in { from { opacity: .55; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+    .question-pane.animate-in { animation: slide-in .18s ease-out both; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+    @media (max-width: 780px) {
+      .app-header { min-height: 56px; padding: 0 15px; }
+      .assignment-title { font-size: 14px; }
+      .header-tools { gap: 10px; }
+      .mode-screen { padding: 40px 18px 60px; }
+      h1 { font-size: 29px; }
+      .practice-screen { height: calc(100vh - 119px); min-height: 0; }
+      .workspace { display: flex; flex-direction: column; }
+      .stimulus-pane { max-height: 34vh; min-height: 120px; padding: 15px 16px; border-right: 0; border-bottom: 1px solid #777f84; }
+      .question-pane, .single-source .question-pane { overflow-y: auto; max-width: none; padding: 14px 16px 28px; }
+      .single-source .question-pane { margin: 0; }
+      .question-prompt { margin: 12px 0 14px; }
+      .answer-list { gap: 8px; }
+      .answer-option { border-radius: 9px; min-height: 44px; padding: 8px; }
+      .assessment-footer { min-height: 63px; padding: 0 11px; grid-template-columns: auto 1fr auto; gap: 7px; }
+      .footer-label { font-size: 11px; }
+      .navigator-button { min-width: 104px; font-size: 10px; padding: 8px; }
+      .nav-button { min-width: 54px; min-height: 35px; padding: 0 10px; font-size: 10px; }
+      .settings-panel { right: 9px; width: min(300px, calc(100vw - 18px)); }
+      .popover { right: 8px; top: 51px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="assignment-title" id="assignmentTitle">Unit 5 Practice</div>
+    <div class="header-tools">
+      <button class="tool-button" id="moreToggle" aria-expanded="false">More&nbsp; ⋮</button>
+    </div>
+    <div class="popover" id="moreMenu" hidden>
+      <button id="openSettings">Settings</button>
+      <button id="exitPractice" hidden>Choose another mode</button>
+    </div>
+    <section class="settings-panel" id="settingsPanel" hidden>
+      <h2>Settings</h2>
+      <label class="setting-row"><input type="checkbox" id="autoContinue" checked><span>Continue automatically after showing the answer</span></label>
+      <label class="setting-row"><input type="checkbox" id="adaptiveWeight" checked><span>Bring missed questions back more often in infinite review</span></label>
+      <div class="settings-note">Progress is saved in this browser. Answer checks use a best-effort key and have not been compared with a scored AP Classroom result.</div>
+    </section>
+  </header>
+
+  <main class="mode-screen" id="modeScreen">
+    <div class="course-line">AP World History: Modern &nbsp; / &nbsp; Unit 5</div>
+    <h1>Practice questions</h1>
+    <p class="mode-description">Choose a set, then choose how to work through it. The question view keeps the source, choices, and navigation close to the original layout.</p>
+
+    <div class="section-label">Question set</div>
+    <div class="set-list" role="radiogroup" aria-label="Choose a question set">
+      <button class="set-option selected" data-set="test" role="radio" aria-checked="true">
+        <span class="set-name">Practice Test</span><span class="set-detail" id="testCount"></span><span class="radio-mark"></span>
+      </button>
+      <button class="set-option" data-set="topic" role="radio" aria-checked="false">
+        <span class="set-name">Topic Questions</span><span class="set-detail" id="topicCount"></span><span class="radio-mark"></span>
+      </button>
+      <button class="set-option" data-set="unique" role="radio" aria-checked="false">
+        <span class="set-name">All Questions · No Copies</span><span class="set-detail" id="uniqueCount"></span><span class="radio-mark"></span>
+      </button>
+    </div>
+
+    <div class="section-label">Study style</div>
+    <div class="study-actions">
+      <button class="start-button" id="startOriginal">Original order</button>
+      <button class="start-button secondary" id="startInfinite">Infinite adaptive review</button>
+    </div>
+    <p class="mode-footnote">In infinite review, missed questions return more often and the practice keeps going until you leave. Your progress stays on this device.</p>
+  </main>
+
+  <main class="practice-screen" id="practiceScreen" hidden>
+    <div class="workspace" id="workspace">
+      <section class="stimulus-pane" id="stimulusPane" aria-label="Source material"></section>
+      <section class="question-pane" id="questionArea" aria-live="polite"></section>
+    </div>
+    <section class="finish-screen" id="finishScreen" hidden></section>
+  </main>
+
+  <footer class="assessment-footer" id="assessmentFooter" hidden>
+    <div class="footer-label">Unit 5 Practice</div>
+    <div class="footer-center">
+      <button class="navigator-button" id="questionNavigator">Question 1 of 30 ⌃</button>
+      <div class="jump-panel" id="jumpPanel" hidden><p class="jump-title">Go to question</p><div class="jump-grid" id="jumpGrid"></div></div>
+    </div>
+    <div class="footer-actions">
+      <button class="nav-button back" id="backButton">Back</button>
+      <button class="nav-button" id="nextButton">Next</button>
+    </div>
+  </footer>
+
+  <script>
+    const source = {
+      west: {
+        title: "Jacob Neusner, 1989",
+        text: "“I think we should continue to emphasize the history and culture of the West, while encompassing the rest, because the West has in fact made the world we know. Anyone who wants to participate in the world community in the coming century had better know how and why the West has defined, and will continue to define, world civilization. Why do I say that? Because everybody wants what we have: science and technology, prosperity, and democracy—that is, our philosophy, our economics, our politics. It is the simple truth that science and technology emerge out of Western philosophy, not out of the philosophy of India, China, or the African nations. Since it is a fact that people everywhere aspire to the material advantages that flow, uniquely I think, from the modes of social organization that the West has devised—its economics, its science and technology, and also its politics and philosophy—I think it is time to stop apologizing and start analyzing what has made [the West] the world-defining power that it is.”\n\nJacob Neusner, historian, “It Is Time to Stop Apologizing for Western Civilization and to Start Analyzing Why It Defines World Culture,” The Chronicle of Higher Education, 1989"
+      },
+      jamaicaOne: {
+        title: "Simón Bolívar, Jamaica Letter, 1815",
+        text: "“Americans today . . . who live within the Spanish system occupy a position in society no better than that of serfs destined for labor, or at best they have no more status than that of mere consumers. Yet even this status is surrounded with galling restrictions, such as being forbidden to grow European crops, or to store products which are royal monopolies, or to establish factories of a type the Peninsula itself does not possess. To this add the exclusive trading privileges, even in articles of prime necessity, and the barriers between American provinces, designed to prevent all exchange of trade, traffic, and understanding.”\n\nSimón Bolívar, Jamaica Letter, 1815"
+      },
+      jamaicaTwo: {
+        title: "Simón Bolívar, “Jamaica Letter,” 1815",
+        text: "“Americans . . . who live within the Spanish system occupy a position in society as mere consumers. Yet even this status is surrounded with galling restrictions, such as being forbidden to grow European crops, or to store products that are royal monopolies, or to establish factories of a type the Peninsula itself does not possess. To this, add the exclusive trading privileges, even in articles of prime necessity . . . in short, do you wish to know what our future held?–simply the cultivation of the fields of indigo, grain, coffee, sugarcane, cacao, and cotton; cattle raising on the broad plains; hunting wild game in the jungles; digging in the earth to mine its gold.”\n\nSimón Bolívar, “Jamaica Letter,” 1815"
+      },
+      coalImages: {
+        title: "Images: coal mining, circa 1750 and 1850",
+        text: "Image 1: “Coal Mine in the English Midlands, circa 1750.” The scene shows workers moving coal by wheelbarrow, donkeys, and horse-drawn carriage. A tower in the background emits smoke, and a worker tends a mechanical pump.\n\nImage 2: “Coal-Sifting Room at a Mine, Western France, circa 1850.” Men and women sift coal in a mine. A large machine uses a series of drums, pistons, and a mechanical pulley system to crush and move coal."
+      },
+      southAfrica: {
+        title: "Alexander Duff, British South Africa Company report, 1895",
+        text: "“The fourth annual meeting of the shareholders of the British South Africa Company was held yesterday at the Cannon-street Hotel. The company’s chairman, in his opening address, said, ‘Twice during the past year we met when fighting with Africans was taking place in the company’s territory, when financial arrangements of a complicated character were pending, and when the outlook of the enterprise seemed full of doubt and difficulty. Today, however, we are in a position far superior to any we had previously occupied and ever had hoped to attain. In founding the British South Africa Company, the shareholders undertook the occupation and development of a considerable extent of valuable territory in South Africa. Thus, because of the far-seeing action of a few men connected with the company, this enormous territory was secured for Great Britain. The perfectly legitimate objections of some people to chartered companies like ours were answered by the certainty that this vast territory—equal in extent to Central Europe—could not have been brought under British sway in any other way.\n\n“Turning now to the development of railway communication in our territory, it is being pursued by building lines from the Cape Colony and joining them to other lines that will provide a route over Portuguese Mozambique and to the sea. Postal and telegraphic communications will closely follow, and in some cases already precede, the completion of the railroad. In addition, even before our mines have reached a stage of development great enough to cause a large inflow of population, the shareholders may congratulate themselves on the satisfactory outlook of our finances in Mashonaland*.’”\n\n*Mashonaland was a region in northern Zimbabwe with extensive deposits of gold and other minerals and metals.\n\nReport of Alexander Duff, chairman of the British South Africa Company, to company shareholders in London, recorded in the Mining Journal, Railway and Commercial Gazette, published in London, 1895"
+      },
+      ottomanMap: {
+        title: "Map 2: expansion of the Ottoman Empire, 1300–1683",
+        text: "The map shows Ottoman territory expanding from northwestern Anatolia into the Balkans and Greece, across Anatolia and the eastern Mediterranean, and into parts of North Africa, the Arabian Peninsula, and southeastern Europe. Its legend marks territory held in 1300 and acquisitions from 1300–1451, 1451–1520, and 1520–1683."
+      },
+      owen: {
+        title: "Robert Owen, 1833",
+        text: "“Eight hours’ daily labour is enough for any human being, and under proper arrangements sufficient to afford an ample supply of food, raiment and shelter, or the necessaries and comforts of life, and for the remainder of his time, every person is entitled to education, recreation and sleep.”\n\nRobert Owen, British factory owner and reformer, 1833"
+      },
+      workers: {
+        title: "Percentages of workers employed in textile factories in England by age and gender, 1835–1867",
+        table: [["Year", "Children (8–12 years)", "Women (13 years and over)", "Men (13 years and over)"], ["1835", "15.9", "47.3", "37.7"], ["1838", "7.9", "54.0", "38.1"], ["1847", "7.9", "54.9", "37.2"], ["1850", "6.8", "55.3", "37.7"], ["1856", "7.7", "56.2", "36.1"], ["1861", "9.0", "55.8", "35.2"], ["1867", "10.0", "56.1", "33.8"]],
+        text: "Source: Data adapted from Clark Nardinelli, “Child Labor and the Factory Acts,” The Journal of Economic History, 40:4 (1980): 744. The data were compiled by British government inspectors who reported their findings to the British Parliament."
+      },
+      egypt: {
+        title: "Abd al-Rahman al-Jabarti, eyewitness chronicle, 1798–1801",
+        text: "“On Monday news reached us that the French* had printed a proclamation in Arabic and had sent it around to be read in public, calling upon Egyptians to obey them. A copy of that document came into my possession and I will quote it here:\n\n“‘In the name of Allah, the Merciful, the Compassionate. On behalf of the French Republic which is based upon the foundations of liberty and equality, General Bonaparte addresses all Egyptian people: O ye Egyptians, some may tell you that we have come here to abolish your religion, but that is a lie. The real purpose of our campaign is to restore your rights from your oppressors—the Mamluk** rulers of Egypt. Know that all people are equal and that only differences in the degree of reason, virtue, or knowledge may be used to elevate one person above another. But what reason, virtue, or knowledge do the Mamluks have that gives them the right to claim the most fertile land, the most desirable dwellings, and the highest government positions in Egypt? None whatsoever.’\n\n“In that proclamation, their statement ‘In the name of Allah, etc.’ suggests that they agree with Islam. But in reality they are opposed to both Christianity and Islam and do not hold fast to any religion. They are materialists who deny the Hereafter and Resurrection, and who reject Prophethood and religious Messengership. In politics, too, they do not have a single ruler, like other countries, who can speak on their behalf.”\n\n*In 1798 a French army led by Napoleon Bonaparte invaded Egypt in an attempt to threaten Great Britain’s access to its colonial empire in India.\n**The ruling class in Egypt at the time, mostly made up of non-Egyptians.\n\nAbd al-Rahman al-Jabarti, Egyptian religious scholar and resident of Cairo, eyewitness chronicle of the French occupation of Egypt, 1798–1801"
+      },
+      germanIndustry: {
+        title: "Harold Baron, 1909",
+        text: "“By the end of the nineteenth century, Germany had advanced beyond Britain in terms of economic output. The prime reason for this development was that Germany developed newer industries, while Britain continued to stress textile production. Formerly an agricultural country, the German Empire has come to be regarded as one of the leading industrial nations of the world and, in the chemical industries, Germany has for some time occupied a leading place.\n\n“One of the most successful chemical and pharmaceutical firms in Germany is the Bayer company. Bayer employs 3,500 people alone at its plant in Leverkusen,* and the factory is so gigantic that all of these people are barely noticed when a visitor tours it. The laboratories are arranged very much in the same manner as the university laboratories in Britain. Each workstation receives a supply of electricity, compressed air, steam, and hot and cold water. The research chemists are paid a salary of about 100 British pounds for the first year. If a chemist has shown himself to be useful in his first year, he may receive a longer contract and may receive royalties on any processes that he invented.”\n\n*Leverkusen is a city near Cologne; before the development of the German chemical industry in the late nineteenth century, it was a small rural community.\n\nHarold Baron, British historian, book describing the chemical industry of Europe, published in 1909"
+      },
+      shipping: {
+        title: "Approximate number of shipping vessels and percentage of world trade by region, circa 1874–1880",
+        table: [["Region", "Sailing vessels", "Steamships", "World trade"], ["Europe", "48,751", "4,636", "66.9%"], ["North America", "6,869", "613", "9.5%"], ["Latin America", "357", "81", "5.4%"], ["Asia", "312", "35", "12.9%"], ["Africa", "N/A", "N/A", "1.9%"], ["Oceania", "N/A", "N/A", "3.4%"]]
+      },
+      haiti: {
+        title: "Two views on slavery and citizenship in Saint-Domingue, 1792–1793",
+        text: "Source 1\n\n“It cannot be denied that when the French nation proclaimed these sacred words, ‘Men are born and remain free and equal in rights,’ it did not break the chains of humankind. It is we who must put these words into action. The wealthy plantation owners of Saint-Domingue [Haiti], therefore, have everything to fear from the influence of our revolution on the current actions of their slaves. These principles overturn the system on which rests their fortunes. No one should be surprised, therefore, that these plantation owners have become the most ardent enemies of these principles. Yet the moment has arrived to change the social system of the colonies, to reintegrate it into humankind. It is in this greater action that the salvation of all parties, justice, and glory will be found.\n\n“The free men of color demand justice, and they should be granted the same rights of citizenship as other Frenchmen. The colonists should no longer refuse them. The artisan slaves should also be called to freedom on the condition that each slave pays a one-time tax for freedom. The other Black slaves may enjoy a conditional liberty, namely that they remain on the land of their masters and work that land for a period ranging between 10 and 20 years depending on circumstances. Afterward, they may obtain the same full liberty as the artisan slaves.”\n\nArmand-Guy Kersaint, French nobleman and deputy in the National Legislative Assembly of France, address to the Assembly, Paris, 1792\n\nSource 2\n\n“To bring the Blacks of Saint-Domingue back to their original condition of slavery is impossible: the writings of the philosophes have spread over the surface of the globe and neither superstition nor despotism can extinguish their ideas. Everything is headed toward general freedom, everything tells you that man will no longer be the slave of man. Tear off the fatal blindfold: the colony of Saint-Domingue will no longer be cultivated by the hands of slaves.\n\n“But, some will object and say, ‘The Blacks won’t work anymore once they are free. White hands will never suffice to work the land under a burning sun; in short, the colony cannot survive without slavery.’ I understand you, cold egoists, men without feeling! You need slaves, that is, men you can treat like beasts of burden; you need slaves, that is, victims. What law forces a man to give another man the entire fruit of his labor? This Black individual is free, because neither the nation nor the Supreme Being created slaves. He is your equal, because he is a man. He is a French citizen, because he serves the country, because he contributes to its splendor as much as you do, and because the French nation loves all its children equally. In exchange for his labor, the Black man will receive a salary proportional to his effort.”\n\nH. D. de Saint-Maurice, French journalist, newspaper article written following the destruction of the largest French city in Saint-Domingue, published in a French newspaper in Saint-Domingue, 1793"
+      },
+      tanzimat: {
+        title: "Mustafa Reshid Pasha, Tanzimat decree, 1839",
+        text: "“All the world knows that since the first days of the Ottoman state, the lofty principles of the Qur’an and the rules of the Shari‘a were always perfectly preserved. Our mighty sultanate reached the highest degree of strength and power, and all its subjects reached the highest degree of ease and prosperity. But in the last one hundred and fifty years, because of a succession of difficult and diverse causes, the sacred Shari‘a was not obeyed nor were the beneficent regulations followed; consequently, the empire’s former strength and prosperity have changed into weakness and poverty. It is evident that countries not governed by the Shari‘a cannot survive.\n\n“Full of confidence in the help of the God, and certain of the support of our Prophet, we deem it necessary and important from now on to introduce new legislation in order to achieve effective administration of the Ottoman government and provinces.”\n\nMustafa Reshid Pasha, Ottoman Foreign Minister, imperial decree announcing the Tanzimat reforms, 1839"
+      },
+      kamaishi: {
+        title: "Ito Yajiro, report on the Kamaishi Iron Works, 1882",
+        text: "“The Kamaishi iron deposit consists of several clusters of oxidized iron ore on volcanic rock. It is quite different from the clayed iron ores layered upon coal beds that are commonly found in Britain. The quality of the Kamaishi ore can be categorized as magnetic iron ore of the highest rank. It contains 70% iron, while clayed ore contains only 20–30%. Therefore, in order to produce high quality iron, it was necessary for the government to build a charcoal blast furnace and to order a furnace from Britain. As British engineers were informed that the Kamaishi deposit was rich and the surrounding woods were abundant, they designed a huge charcoal furnace. However, the operation was interrupted within only ninety days.\n\n“Recently I had a chance to investigate the situation at Kamaishi. After the investigation, I found that despite the claim that Kamaishi is a rich deposit, first of all, the real estimation of the exposed deposit is only about 130 thousand tons. Moreover, because of its mountainous location, it is very difficult to mine and transport. Even if we were able to do so, it would not be commercially successful. Furthermore, within two years the entire woods surrounding Kamaishi will be depleted as a source material for charcoal.”\n\nIto Yajiro, Japanese government inspector, report issued to the Meiji government following the failure of the state-owned Kamaishi Iron Works, 1882"
+      }
+    };
+
+    const test = [
+      {n:1, stem:"Slavery and serfdom were abolished in the 1860s in", options:["Great Britain and Brazil","the United States and Russia","France and Algeria","Austria-Hungary and India","China and the Ottoman Empire"], answer:"B"},
+      {n:2, stem:"The author’s argument regarding the effects of Western philosophy on the world is likely based on which of the following?", options:["The technological innovations of Greece and Rome","The global spread of Christianity as a result of European trade and conquest","The adoption of European Enlightenment political and scientific principles worldwide","The globalization of popular European postmodern philosophy"], answer:"C", source:"west"},
+      {n:3, stem:"Which of the following contributed the most to the growth of the movement to abolish slavery in the Atlantic world?", options:["Increased availability of Asian indentured labor","The adaptation of Enlightenment ideas challenging established social hierarchies","The efforts of industrialists to create a more flexible workforce","A decline in the number of enslaved persons being taken from Africa"], answer:"B"},
+      {n:4, stem:"The quotation above best supports which of the following conclusions about the author’s motives for resistance to Spanish colonial rule in Latin America?", options:["Bolívar opposed the use of Native Americans and Africans as forced laborers in Latin America.","Bolívar rejected Spanish mercantilist policies that restricted free trade in Latin America.","Bolívar was alarmed by the excessive consumerism in the Spanish empire.","Bolívar hoped to undo the effects of the columbian exchange."], answer:"B", source:"jamaicaOne"},
+      {n:5, stem:"Which of the following groups was Bolívar most trying to influence with this letter?", options:["Mulatto shopkeepers","Plantation slaves","Amerindian miners","Creole elites"], answer:"D", source:"jamaicaTwo"},
+      {n:6, stem:"The first successful revolution in the Caribbean and South America was launched in", options:["Haiti","Argentina","Cuba","Colombia","Jamaica"], answer:"A"},
+      {n:7, stem:"Which of the following factors contributed most to the increase of world population in the period 1750 to 1900 C.E.?", options:["A decline in the frequency and deadliness of warfare","Improvements in agricultural productivity and food distribution","Improvements in rural health care","A rapid increase in birth rates throughout the globe"], answer:"B"},
+      {n:8, stem:"The industrialization of Great Britain’s economy in the mid-eighteenth and early nineteenth centuries is most directly explained by which of the following?", options:["Britain had large reserves of petroleum.","British scientists were the first to discover electricity.","Britain had large reserves of coal.","British engineers developed new methods of producing cheaper steel."], answer:"C"},
+      {n:9, stem:"All of the following contributed to the rise of industrialization in western Europe and North America during the nineteenth century EXCEPT", options:["geographic distribution of coal and iron","legal protection of private property","improved agricultural productivity","increased rights for laborers"], answer:"D"},
+      {n:10, stem:"Which of the following was the most immediate effect of the processes illustrated in the images?", options:["A renewed push for overseas colonies as European countries competed for new sources of coal","The launch of European-sponsored industrialization efforts in Asian and African countries","A decline in Asian countries’ share of world manufacturing as Asian goods lost ground to European imports","The emergence of Germany as the dominant industrial power in Europe following German unification"], answer:"C", source:"coalImages"},
+      {n:11, stem:"Image 1 best illustrates which of the following broad economic transformations in the period circa 1750?", options:["The transition from an industrial to a postindustrial economy","The transition from a human- and animal-powered economy to a fossil-fuel economy","The transition from the First Industrial Revolution to the Second Industrial Revolution","The transition from guild-system manufacturing to putting-out-system manufacturing"], answer:"B", source:"coalImages"},
+      {n:12, stem:"The gender and age makeup of the workforce shown in Image 2 best illustrates which of the following phenomena in mid-nineteenth-century European society?", options:["Working-class families and bourgeois families generally had similar occupational patterns.","Within factories, skilled workers continued to be predominantly male, while women and children continued to perform mostly unskilled factory work.","The development of working-class neighborhoods was characterized by unsanitary living conditions and high levels of crime.","As more women moved into office or clerical jobs, factory owners’ treatment of female workers improved."], answer:"B", source:"coalImages"},
+      {n:13, stem:"Many historians have argued that by the late nineteenth century the industrialized nations of Europe had achieved global economic dominance more through force and coercion than through the superiority of their industrial products. Which of the following nineteenth-century developments would best support this contention?", options:["The growth of industrial production in North America","The growth of South American agricultural exports","The abolition of slavery in the Americas","The decline of the Indian textile industry’s share of global manufacturing"], answer:"D"},
+      {n:14, stem:"Most world historians would agree that the key to European predominance in the world economy during the nineteenth and early twentieth centuries was", options:["the Industrial Revolution","European medical technology","Spanish control of New World silver","Portuguese naval and firearms technology","the Enlightenment"], answer:"A"},
+      {n:15, stem:"Adoption of which of the following power sources has contributed the most to increasing the energy available to humans?", options:["Draft animals","Wind power","Fossil fuels","Nuclear power"], answer:"C"},
+      {n:16, stem:"The “second Industrial Revolution” in the last half of the nineteenth century was associated with the mass production of which of the following groups of products?", options:["Textiles, iron, and coal","Textiles, automobiles, and plastics","Airplanes, ships, and radios","Electricity, automobiles, and airplanes","Electricity, steel, and chemicals"], answer:"E"},
+      {n:17, stem:"Which of the following societies successfully resisted foreign penetration and domination from 1650 to 1850?", options:["The Japanese","The Indians","The South Africans","The Latin Americans","The Chinese"], answer:"A"},
+      {n:18, stem:"The policies of the Meiji reformers brought about which of the following in Japan?", options:["An improvement in the economic condition of the peasants","The collapse of the industrial sector of the economy","An increase in isolationism among government leaders","A reduction in military expenditures","The promotion of rapid industrialization"], answer:"E"},
+      {n:19, stem:"Which of the following was the main factor leading to the fall of Japan’s Tokugawa shogunate and the rise of the Meiji government?", options:["Pressure from an increasingly powerful China","Large-scale radical peasant rebellion","Economic instability and hyperinflation","Pressure from Western powers"], answer:"D"},
+      {n:20, stem:"Which of the following best explains the general increase in the living standards of industrial workers between 1800 and 1914?", options:["Deficit-spending policies by governments in major industrial states","The implementation of strong protective tariffs","The increased supply of inexpensive consumer goods","Implementation of utopian socialist ideas in the organization of factory labor"], answer:"C"},
+      {n:21, stem:"The economic success of businesses such as the British South Africa Company was in part dependent on which of the following developments in the late nineteenth century?", options:["The migrations of indentured workers from Asia","The increasing availability and variety of consumer goods","The development of new technologies such as the telegraph","The adoption of innovative practices in banking and finance"], answer:"C", source:"southAfrica"},
+      {n:22, stem:"As described in the passage, the economic model of the British South Africa Company most directly differed from which of the following economic trends in the late nineteenth century?", options:["The shift in Asian and African economies from manufacturing of finished goods to resource extraction","The shift from nation-based businesses and enterprises to transnational businesses and enterprises","The shift from heavy industry to industries centered on the production of consumer goods","The shift from mercantilism to free-market trade policies"], answer:"D", source:"southAfrica"},
+      {n:23, stem:"The “objections” that the chairman refers to in the first paragraph can most directly be explained in relation to which of the following arguments commonly made by laissez-faire economists in the period 1750–1900?", options:["The monopolistic practices of government-chartered joint-stock companies such as the British South Africa Company distorted market competition and hurt consumers.","Granting government charters to joint-stock companies such as the British South Africa Company allowed too much free trade and hurt workers in home countries.","Government involvement in the business of companies such as the British South Africa Company inevitably led to deregulation that removed valuable protections for workers and consumers.","The creation of government-supported joint-stock companies such as the British South Africa Company excluded private investment."], answer:"A", source:"southAfrica"},
+      {n:24, stem:"During the nineteenth century, Asian and African rulers usually desired transfer of which of the following western technologies most?", options:["Medicines","Weapons","Navigational instruments","Textile manufacturing equipment","Chemical fertilizers"], answer:"B"},
+      {n:25, stem:"Which of the following was the primary Ottoman response to the processes depicted in Map 2?", options:["Attempts to convert the empire’s non-Muslim population to Islam","Efforts to transform the empire into a parliamentary democracy","Attempts to reconcile Islamic law with Marxist ideals","Efforts to reform the government despite considerable internal opposition"], answer:"D", source:"ottomanMap"},
+      {n:26, stem:"The excerpt above emphasizes which of the following solutions to the exploitation of industrial laborers?", options:["Radical changes to the socioeconomic structure of Europe","Abolition of the factory system and industrial wage labor","Free food, housing, and other necessities for factory workers","Sufficient wages for factory workers to live full, comfortable lives"], answer:"D", source:"owen"},
+      {n:27, stem:"Which of the following best explains why Japan was more successful than China in resisting imperialist encroachments in the nineteenth century?", options:["Japan’s manipulation of the rivalries among western governments","The introduction of democracy by the Meiji Restoration","The willingness of Japan’s elite to sponsor reform","Lack of interest in Japanese markets","Abundant natural resources"], answer:"C"},
+      {n:28, stem:"Which of the following best describes how nineteenth-century European industrialization affected European women’s lives?", options:["By the end of the century, new social welfare legislation made it possible for most women to earn university degrees.","Married women found it increasingly difficult to balance wage work and family responsibilities.","By the end of the century, women gained the right to vote in most European countries.","Women came to dominate the agricultural workforce as men moved to cities to take industrial jobs."], answer:"B"},
+      {n:29, stem:"The high proportion of women and children among the workers reflected in the table is best seen in the context of the", options:["low wages of workers in industrial societies","resistance of older male workers to being displaced by younger workers","persistence of guild regulations and other traditional restrictions on labor practices","decrease in family size associated with greater income"], answer:"A", source:"workers"},
+      {n:30, stem:"The data in the table best provide historical context to understand which of the following developments in mid-nineteenth-century Great Britain?", options:["Pollution resulting from industrial manufacturing","The emergence of social reform movements","The development of better transportation infrastructure","The increasing demand for consumer goods"], answer:"B", source:"workers"}
+    ];
+
+    const topic = [
+      {n:1, stem:"Which of the following most directly explains the importance of improved agricultural productivity to the industrialization of economic production in western Europe in the period 1750–1900?", options:["Because the nutritional quality of food greatly improved, more people were able to sustain the long working hours that factory labor required.","Because less labor was needed on farms, more people moved to urban areas to work in factories.","Because farmers needed less land to produce the same amount of food, they could build textile factories on the excess land.","Because greater quantities of food could be sold at higher prices, governments could tax farmers at higher rates and use those revenues to build factories."], answer:"B"},
+      {n:2, stem:"Which of the following claims does Napoleon make about religion in the document al-Jabarti quotes in the second paragraph?", options:["The French had come to convert Egypt to Christianity.","The French had come to abolish Islam.","The French did not wish to change the religion of the people of Egypt.","The French state was not based on the principles of the Enlightenment."], answer:"C", source:"egypt"},
+      {n:3, stem:"Which of the following claims does al-Jabarti make about the French?", options:["The French are Muslim but pretend to be Christian.","The French are Christian but pretend to be Muslim.","The French do not believe in either Christianity or Islam.","The French have created a new religion of their own."], answer:"C", source:"egypt"},
+      {n:4, stem:"The emergence of the German industries referred to in the passage is most directly explained by which of the following processes in the nineteenth century?", options:["The spread of new industrial technologies such as the internal combustion engine from the United States","The development of new methods of production during the second Industrial Revolution","The greater diversity of manufactured goods produced by industrial factories","The growing importance of using coal as fuel in industrial production"], answer:"B", source:"germanIndustry"},
+      {n:5, stem:"Great Britain’s development of the industry referred to in the first paragraph during the late eighteenth and early nineteenth centuries is best explained by the fact that British factories were the first to", options:["use steam-powered machines for large-scale economic production","use natural resources from colonies to create finished products","use coerced labor for producing manufactured goods","take advantage of mercantilist economic policies to protect themselves from foreign competition"], answer:"A", source:"germanIndustry"},
+      {n:6, stem:"Which of the following developments in the nineteenth century would most likely help explain the size and composition of the workforce at the Bayer plant as described in the second paragraph?", options:["The construction of railroads facilitated the migration of people to interior regions.","The invention of steamships facilitated the migration of colonial subjects to imperial metropoles.","The invention of the telegraph made it easier for companies to recruit educated workers from across the world.","The discovery of electricity made rural communities more attractive places to live for wealthy urbanites."], answer:"A", source:"germanIndustry"},
+      {n:7, stem:"The industrialization of Great Britain’s economy in the mid-eighteenth and early nineteenth centuries is most directly explained by which of the following?", options:["Britain had large reserves of petroleum.","British scientists were the first to discover electricity.","Britain had large reserves of coal.","British engineers developed new methods of producing cheaper steel."], answer:"C"},
+      {n:8, stem:"The economic success of businesses such as the British South Africa Company was in part dependent on which of the following developments in the late nineteenth century?", options:["The migrations of indentured workers from Asia","The increasing availability and variety of consumer goods","The development of new technologies such as the telegraph","The adoption of innovative practices in banking and finance"], answer:"C", source:"southAfrica"},
+      {n:9, stem:"As described in the passage, the economic model of the British South Africa Company most directly differed from which of the following economic trends in the late nineteenth century?", options:["The shift in Asian and African economies from manufacturing of finished goods to resource extraction","The shift from nation-based businesses and enterprises to transnational businesses and enterprises","The shift from heavy industry to industries centered on the production of consumer goods","The shift from mercantilism to free-market trade policies"], answer:"D", source:"southAfrica"},
+      {n:10, stem:"The “objections” that the chairman refers to in the first paragraph can most directly be explained in relation to which of the following arguments commonly made by laissez-faire economists in the period 1750–1900?", options:["The monopolistic practices of government-chartered joint-stock companies such as the British South Africa Company distorted market competition and hurt consumers.","Granting government charters to joint-stock companies such as the British South Africa Company allowed too much free trade and hurt workers in home countries.","Government involvement in the business of companies such as the British South Africa Company inevitably led to deregulation that removed valuable protections for workers and consumers.","The creation of government-supported joint-stock companies such as the British South Africa Company excluded private investment."], answer:"A", source:"southAfrica"},
+      {n:11, stem:"The high proportion of women and children among the workers reflected in the table is best seen in the context of the", options:["low wages of workers in industrial societies","resistance of older male workers to being displaced by younger workers","persistence of guild regulations and other traditional restrictions on labor practices","decrease in family size associated with greater income"], answer:"A", source:"workers"},
+      {n:12, stem:"The data in the table best provide historical context to understand which of the following developments in mid-nineteenth-century Great Britain?", options:["Pollution resulting from industrial manufacturing","The emergence of social reform movements","The development of better transportation infrastructure","The increasing demand for consumer goods"], answer:"B", source:"workers"},
+      {n:13, stem:"The labor patterns shown in the table are most directly relevant in understanding which broader process in nineteenth-century Europe?", options:["The emergence of challenges to patriarchal gender norms","The decline in the popularity of organized religions","The development of new class identities","The growing influence of nationalism on state policy"], answer:"C", source:"workers"},
+      {n:14, stem:"The development of the factory system most directly explains which of the following characteristics of the Industrial Revolution in the eighteenth and nineteenth centuries?", options:["The higher degree of educational achievement among workers","A decline in the diversity of consumer goods","Large increases in the prices of most consumer goods","The greater degree of labor specialization"], answer:"D"},
+      {n:15, stem:"Which of the following best describes an accurate comparison of the relationship between sailing vessels and steamships in the late nineteenth century that is supported by the data in the table?", options:["The total number of sailing vessels in North America was less than the total number of steamships in Europe.","The total number of sailing vessels in all regions still greatly surpassed the total number of steamships in all regions.","The total number of sailing vessels in all regions was declining in relationship to the total number of steamships in all regions.","The total number of sailing vessels in Asia was less than half the total number of steamships in North America."], answer:"B", source:"shipping"},
+      {n:16, stem:"Which of the following best describes a conclusion about the relationship between steamships and world trade in the late nineteenth century that is supported by the data in the table?", options:["North America had roughly twice the share of world trade as Latin America had because it possessed almost twice as many steamships.","Africa and Oceania’s share of world trade was nearly equivalent to Latin America’s share of world trade because all three regions had roughly the same number of steamships.","The fact that North America had only the third largest share of world trade by region roughly corresponds to its share of the total number of sailing vessels by region.","Europe’s dominance in the total number of steamships roughly correlates to its dominance in world trade."], answer:"D", source:"shipping"},
+      {n:17, stem:"Which of the following describes a conclusion about Asia that is best supported by the data in the table?", options:["Although Asia had a smaller number of vessels than Africa had, it had a far larger share of world trade.","Asia’s percentage of world trade was only slightly less than that of Latin America, Africa, and Oceania combined.","Asia’s total number of sailing vessels was nearly half that of Latin America and Europe.","Although Asia had far fewer vessels than North America had, Asia was responsible for a larger percentage of world trade."], answer:"D", source:"shipping"},
+      {n:18, stem:"All of the following claims made by Saint-Maurice in Source 2 directly advocate for the abolition of slavery in Saint-Domingue EXCEPT", options:["that “White hands will never suffice to work the land under a burning sun”","that “everything tells you that man will no longer be the slave of man”","that “He is your equal, because he is a man”","that “neither the nation nor the Supreme Being created slaves”"], answer:"A", source:"haiti"},
+      {n:19, stem:"Which of the following most directly influenced the arguments about social and economic change in Saint-Domingue expressed by Kersaint and Saint-Maurice in the passages?", options:["Mercantilists","Absolutists","Laissez-faire capitalists","Enlightenment thinkers"], answer:"D", source:"haiti"},
+      {n:20, stem:"Kersaint and Saint-Maurice’s arguments about granting citizenship to the Black inhabitants of Saint-Domingue are most different from the arguments of those nationalists who claimed that", options:["having a shared language and religion were more important than sharing a contiguous territory in determining who could be citizens within the nation","only those born within the territory of the nation and those who shared a common historical origin should be included as citizens within the nation","political power could only be exercised through the popular will of the nation’s citizens","people from separate national groups with distinct cultural traditions could be equal citizens within the same state"], answer:"B", source:"haiti"},
+      {n:21, stem:"All of the following statements about Armand-Guy Kersaint are factually accurate. Which would best explain why, unlike the author of Source 2, Kersaint is NOT calling for the unconditional and immediate abolition of slavery?", options:["In his writings, Kersaint advocates for encouraging the willing migration of Africans to French colonies rather than their enslavement.","As an officer in the French navy, Kersaint had participated in military campaigns against the British in the Caribbean and during the American Revolution.","At the time of the French Revolution, Kersaint owned plantations and other property in the French Caribbean.","In a pamphlet written shortly before the French Revolution began, Kersaint called for abolishing the traditional privileges of the French nobility in France and its colonies."], answer:"C", source:"haiti"},
+      {n:22, stem:"A historian interpreting the decree would best understand the purpose of the “new legislation” referred to in the second paragraph as an attempt to", options:["establish the Ottoman Empire as a European power by conquering territory in southern Europe","establish Ottoman colonies in sub-Saharan Africa to extract natural resources for factories","allow the Ottoman government to reconquer territories lost to the Safavid and Mughal empires","allow the Ottoman government to compete against industrializing European powers"], answer:"D", source:"tanzimat"},
+      {n:23, stem:"The decree’s references to following the rules of Shari‘a would best be interpreted as an attempt to appeal to", options:["members of the Ottoman military establishment who supported the dissolution of elite units such as the Janissaries","Christian and Jewish merchants within Ottoman society who sought to benefit from economic liberalization","Sunni religious elites within the Ottoman government who opposed modernization","Shi‘a communities in the Ottoman Empire that wanted a democratic Islamic republic"], answer:"C", source:"tanzimat"},
+      {n:24, stem:"The decree’s statement regarding the change in the situation of the Ottoman Empire, as described in the first paragraph, is a viewpoint that would most likely have been shared by members of which of the following governments in the nineteenth century?", options:["The Russian Empire in the aftermath of its victory in the Napoleonic War","The Qing Empire in the aftermath of the signing of the unequal treaties","The Japanese Empire in the immediate aftermath of the Sino-Japanese War","The Mughal Empire in the aftermath of the Indian Rebellion against the British"], answer:"B", source:"tanzimat"},
+      {n:25, stem:"The Meiji Restoration of the nineteenth century involved internal reforms that included which of the following?", options:["The establishment of direct parliamentary rule","The strengthening of the samurai class","The modernization of Japan’s military","The abolition of private property rights"], answer:"C", source:"kamaishi"},
+      {n:26, stem:"Which of the following is an accurate comparison between the economic development of Japan and the economic development of Russia in the nineteenth century?", options:["Both countries industrialized, with the state playing an important role in the process.","Both countries remained dependent on the West for their economic development.","Japan’s economy remained predominantly agrarian, while Russia became a major industrial power.","Russia’s industrialization occurred in the early 1800s, while Japan’s industrialization occurred in the late 1800s."], answer:"A", source:"kamaishi"},
+      {n:27, stem:"The industrialization of Japan in the nineteenth century most directly led to Japan’s adoption of which of the following foreign policies?", options:["A policy of isolation that sought to limit foreign cultural, economic, and political influences","A policy of mediation that sought to prevent conflict among rival states","A policy of promoting regional prosperity through the negotiation of free-trade agreements with Western and Asian states","A policy of imperial expansion that sought to take advantage of the political and military weakness of neighboring Asian states"], answer:"D", source:"kamaishi"}
+    ];
+
+    test.forEach(q => { q.id = "test-" + q.n; q.origin = "test"; });
+    topic.forEach(q => { q.id = "topic-" + q.n; q.origin = "topic"; });
+    function signature(q) {
+      return (q.stem + " " + q.options.join(" ")).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    }
+    const questionIds = new Map();
+    const unique = [];
+    test.concat(topic).forEach(q => {
+      const key = signature(q);
+      if (!questionIds.has(key)) {
+        const id = "question-" + (questionIds.size + 1);
+        questionIds.set(key, id);
+        unique.push({...q, uniqueId: id});
+      }
+      q.uniqueId = questionIds.get(key);
+    });
+    const banks = {test, topic, unique};
+    const storageKey = "unit5-practice-progress-v2";
+    let stats = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) stats = saved;
+    } catch (_) { stats = {}; }
+
+    let selectedSet = "test";
+    let activeSet = "test";
+    let studyStyle = "original";
+    let queue = [];
+    let currentIndex = 0;
+    let stepCount = 0;
+    let currentQuestion = null;
+    let answered = false;
+    let selectedLetter = null;
+    let reviewFlag = false;
+    let advanceTimer = null;
+    let infiniteHistory = [];
+    let sessionCorrect = 0;
+    let sessionAnswered = 0;
+
+    const modeScreen = document.getElementById("modeScreen");
+    const practiceScreen = document.getElementById("practiceScreen");
+    const finishScreen = document.getElementById("finishScreen");
+    const workspace = document.getElementById("workspace");
+    const stimulusPane = document.getElementById("stimulusPane");
+    const questionArea = document.getElementById("questionArea");
+    const moreMenu = document.getElementById("moreMenu");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const assessmentFooter = document.getElementById("assessmentFooter");
+    const autoContinue = document.getElementById("autoContinue");
+    const adaptiveWeight = document.getElementById("adaptiveWeight");
+    const safe = value => String(value).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+    const keyFor = q => q.uniqueId || q.id;
+    const recordFor = q => stats[keyFor(q)] || {right:0, wrong:0};
+    const persist = () => {
+      try { localStorage.setItem(storageKey, JSON.stringify(stats)); } catch (_) { /* Keep the current session usable if storage is unavailable. */ }
+    };
+
+    function setLabel(set) {
+      return set === "test" ? "Unit 5 Practice Test" : set === "topic" ? "Unit 5 Topic Questions" : "Unit 5 · All Questions";
+    }
+    function questionWeight(q) {
+      const r = recordFor(q);
+      const base = 1 + Math.min(r.wrong, 8) * 2 + Math.max(0, r.wrong - r.right) * 2.2;
+      return adaptiveWeight.checked ? base / (1 + Math.min(r.right, 5) * 0.7) : 1;
+    }
+    function weightedPick(pool, excluded) {
+      let candidates = pool.filter(q => !excluded.has(keyFor(q)));
+      if (!candidates.length) candidates = pool.slice();
+      let weights = candidates.map(questionWeight);
+      const total = weights.reduce((a,b) => a + b, 0);
+      let roll = Math.random() * total;
+      for (let i = 0; i < candidates.length; i++) {
+        roll -= weights[i];
+        if (roll <= 0) return candidates[i];
+      }
+      return candidates[candidates.length - 1];
+    }
+    function startPractice(set, style) {
+      clearTimeout(advanceTimer);
+      activeSet = set || selectedSet;
+      studyStyle = style || "original";
+      queue = banks[activeSet].slice();
+      currentIndex = 0;
+      stepCount = studyStyle === "infinite" ? 1 : 0;
+      infiniteHistory = [];
+      sessionCorrect = 0;
+      sessionAnswered = 0;
+      currentQuestion = studyStyle === "original" ? queue[0] : weightedPick(queue, new Set());
+      selectedLetter = null;
+      answered = false;
+      reviewFlag = false;
+      modeScreen.hidden = true;
+      practiceScreen.hidden = false;
+      finishScreen.hidden = true;
+      workspace.hidden = false;
+      assessmentFooter.hidden = false;
+      document.getElementById("assignmentTitle").textContent =
+        setLabel(activeSet) + (studyStyle === "infinite" ? " · Infinite Review" : "");
+      document.getElementById("exitPractice").hidden = false;
+      renderQuestion();
+      updateFooter();
+    }
+    function renderSource(key) {
+      if (!key || !source[key]) {
+        stimulusPane.hidden = true;
+        workspace.classList.add("single-source");
+        return "";
+      }
+      stimulusPane.hidden = false;
+      workspace.classList.remove("single-source");
+      const item = source[key];
+      let body = "";
+      if (item.table) {
+        body = '<div class="table-scroll"><table><tbody>';
+        item.table.forEach((row, index) => {
+          body += "<tr>" + row.map(cell => "<" + (index === 0 ? "th" : "td") + ">" + safe(cell) + "</" + (index === 0 ? "th" : "td") + ">").join("") + "</tr>";
+        });
+        body += "</tbody></table></div>";
+        if (item.text) body += '<div class="stimulus-credit">' + safe(item.text) + "</div>";
+      } else {
+        body = '<div class="stimulus-copy">' + safe(item.text || "") + "</div>";
+        if (item.title) body += '<div class="stimulus-credit">' + safe(item.title) + "</div>";
+      }
+      stimulusPane.innerHTML = (item.title ? "<h2>" + safe(item.title) + "</h2>" : "") + body;
+    }
+    function currentNumberLabel() {
+      if (studyStyle === "infinite") return "Question " + stepCount + " · Infinite";
+      return "Question " + (currentIndex + 1) + " of " + queue.length;
+    }
+    function renderQuestion(animate) {
+      if (!currentQuestion && studyStyle === "original") return finishOriginal();
+      const q = currentQuestion;
+      renderSource(q.source);
+      const feedback = answered
+        ? '<div class="answer-feedback ' + (selectedLetter === q.answer ? "" : "wrong") + '"><strong>' +
+          (selectedLetter === q.answer ? "Correct." : "Not quite.") + "</strong> " +
+          (selectedLetter === q.answer ? "" : "Answer " + q.answer + ": ") + safe(q.options[q.answer.charCodeAt(0) - 65]) +
+          (autoContinue.checked ? '<span class="feedback-countdown"> &nbsp; Continuing…</span>' : '<button class="answer-continue" id="continueNow">Continue</button>') + "</div>"
+        : "";
+      const choices = q.options.map((choice, index) => {
+        const letter = String.fromCharCode(65 + index);
+        let cls = "answer-option";
+        if (answered && letter === q.answer) cls += " is-correct";
+        if (answered && letter === selectedLetter && selectedLetter !== q.answer) cls += " is-wrong";
+        if (answered && letter === q.answer && selectedLetter !== q.answer) cls += " is-answer";
+        return '<button class="' + cls + '" type="button" data-letter="' + letter + '"' + (answered ? " disabled" : "") + '><span class="answer-letter">' + letter + '</span><span class="answer-text">' + safe(choice) + "</span></button>";
+      }).join("");
+      questionArea.innerHTML =
+        '<div class="question-bar"><span class="question-number">' + safe(studyStyle === "infinite" ? stepCount : activeSet === "unique" ? currentIndex + 1 : q.n) + '</span><button class="review-toggle" id="reviewToggle" aria-pressed="' + String(reviewFlag) + '"><span class="bookmark"></span>' + (reviewFlag ? "Marked for Review" : "Mark for Review") + "</button></div>" +
+        '<p class="question-prompt">' + safe(q.stem) + "</p>" +
+        '<div class="answer-list" role="group" aria-label="Answer choices">' + choices + "</div>" + feedback;
+      if (animate) questionArea.classList.add("animate-in");
+      else questionArea.classList.remove("animate-in");
+      questionArea.querySelectorAll(".answer-option").forEach(button => button.addEventListener("click", () => chooseAnswer(button.dataset.letter)));
+      document.getElementById("reviewToggle").addEventListener("click", () => {
+        reviewFlag = !reviewFlag;
+        document.getElementById("reviewToggle").setAttribute("aria-pressed", String(reviewFlag));
+        document.getElementById("reviewToggle").lastChild.textContent = reviewFlag ? "Marked for Review" : "Mark for Review";
+      });
+      const continueNow = document.getElementById("continueNow");
+      if (continueNow) continueNow.addEventListener("click", advance);
+      updateFooter();
+    }
+    function chooseAnswer(letter) {
+      if (answered || !currentQuestion) return;
+      clearTimeout(advanceTimer);
+      selectedLetter = letter;
+      answered = true;
+      const q = currentQuestion;
+      const record = recordFor(q);
+      if (letter === q.answer) {
+        record.right++;
+        sessionCorrect++;
+      } else {
+        record.wrong++;
+      }
+      stats[keyFor(q)] = record;
+      sessionAnswered++;
+      persist();
+      renderQuestion();
+      if (autoContinue.checked) {
+        advanceTimer = setTimeout(advance, letter === q.answer ? 1150 : 1850);
+      }
+    }
+    function advance() {
+      clearTimeout(advanceTimer);
+      if (studyStyle === "infinite") {
+        infiniteHistory.push(currentQuestion);
+        const excluded = new Set(infiniteHistory.slice(-3).map(keyFor));
+        currentQuestion = weightedPick(queue, excluded);
+        stepCount++;
+      } else {
+        currentIndex++;
+        currentQuestion = queue[currentIndex] || null;
+      }
+      selectedLetter = null;
+      answered = false;
+      reviewFlag = false;
+      if (!currentQuestion && studyStyle === "original") finishOriginal();
+      else renderQuestion(true);
+      updateFooter();
+    }
+    function goBack() {
+      clearTimeout(advanceTimer);
+      if (studyStyle === "infinite") {
+        if (infiniteHistory.length) {
+          currentQuestion = infiniteHistory.pop();
+          answered = false;
+          selectedLetter = null;
+          stepCount = Math.max(1, stepCount - 1);
+          renderQuestion(true);
+        }
+      } else if (currentIndex > 0) {
+        currentIndex--;
+        currentQuestion = queue[currentIndex];
+        answered = false;
+        selectedLetter = null;
+        renderQuestion(true);
+      }
+      updateFooter();
+    }
+    function updateFooter() {
+      if (practiceScreen.hidden || finishScreen.hidden === false) return;
+      document.getElementById("questionNavigator").textContent = currentNumberLabel() + " ⌃";
+      document.getElementById("backButton").disabled = studyStyle === "original" ? currentIndex === 0 : infiniteHistory.length === 0;
+      document.getElementById("nextButton").textContent = answered ? "Continue" : "Next";
+      document.getElementById("nextButton").disabled = !answered;
+      document.getElementById("nextButton").hidden = studyStyle === "infinite";
+      const grid = document.getElementById("jumpGrid");
+      if (studyStyle === "original") {
+        grid.innerHTML = queue.map((q, i) =>
+          '<button type="button" class="' + (i === currentIndex ? "current" : "") + (recordFor(q).right + recordFor(q).wrong ? " answered" : "") + '" data-index="' + i + '">' + (i + 1) + "</button>"
+        ).join("");
+        grid.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+          currentIndex = Number(button.dataset.index);
+          currentQuestion = queue[currentIndex];
+          answered = false;
+          selectedLetter = null;
+          reviewFlag = false;
+          document.getElementById("jumpPanel").hidden = true;
+          renderQuestion(true);
+        }));
+        document.getElementById("questionNavigator").hidden = false;
+      } else {
+        document.getElementById("questionNavigator").hidden = true;
+      }
+    }
+    function finishOriginal() {
+      clearTimeout(advanceTimer);
+      workspace.hidden = true;
+      finishScreen.hidden = false;
+      assessmentFooter.hidden = true;
+      const missed = Math.max(0, sessionAnswered - sessionCorrect);
+      finishScreen.innerHTML =
+        '<div class="course-line">' + safe(setLabel(activeSet)) + "</div><h1>Practice finished</h1>" +
+        '<p class="finish-line">You got ' + sessionCorrect + " of " + sessionAnswered + " answered questions right." +
+        (missed ? " Missed questions are now weighted more heavily in infinite review." : " You got every question right.") + "</p>" +
+        '<div class="finish-actions"><button class="start-button" id="againOriginal">Go through it again</button><button class="start-button secondary" id="toModes">Choose a different mode</button></div>';
+      document.getElementById("againOriginal").addEventListener("click", () => startPractice(activeSet, "original"));
+      document.getElementById("toModes").addEventListener("click", showModes);
+    }
+    function showModes() {
+      clearTimeout(advanceTimer);
+      practiceScreen.hidden = true;
+      assessmentFooter.hidden = true;
+      modeScreen.hidden = false;
+      document.getElementById("assignmentTitle").textContent = "Unit 5 Practice";
+      document.getElementById("exitPractice").hidden = true;
+      settingsPanel.hidden = true;
+      moreMenu.hidden = true;
+      document.getElementById("moreToggle").setAttribute("aria-expanded", "false");
+    }
+    document.querySelectorAll(".set-option").forEach(button => button.addEventListener("click", () => {
+      selectedSet = button.dataset.set;
+      document.querySelectorAll(".set-option").forEach(option => {
+        const active = option.dataset.set === selectedSet;
+        option.classList.toggle("selected", active);
+        option.setAttribute("aria-checked", String(active));
+      });
+    }));
+    document.getElementById("testCount").textContent = test.length + " questions";
+    document.getElementById("topicCount").textContent = topic.length + " questions";
+    document.getElementById("uniqueCount").textContent = unique.length + " questions";
+    document.getElementById("startOriginal").addEventListener("click", () => startPractice(selectedSet, "original"));
+    document.getElementById("startInfinite").addEventListener("click", () => startPractice(selectedSet, "infinite"));
+    document.getElementById("backButton").addEventListener("click", goBack);
+    document.getElementById("nextButton").addEventListener("click", advance);
+    document.getElementById("questionNavigator").addEventListener("click", () => {
+      if (studyStyle === "original") document.getElementById("jumpPanel").hidden = !document.getElementById("jumpPanel").hidden;
+    });
+    document.getElementById("moreToggle").addEventListener("click", () => {
+      moreMenu.hidden = !moreMenu.hidden;
+      document.getElementById("moreToggle").setAttribute("aria-expanded", String(!moreMenu.hidden));
+      settingsPanel.hidden = true;
+    });
+    document.getElementById("openSettings").addEventListener("click", () => {
+      moreMenu.hidden = true;
+      settingsPanel.hidden = !settingsPanel.hidden;
+    });
+    document.getElementById("exitPractice").addEventListener("click", showModes);
+    document.addEventListener("keydown", event => {
+      if (event.target.closest && event.target.closest("input, button, textarea, select")) return;
+      if (/^[a-e]$/i.test(event.key) && !answered && currentQuestion) {
+        const index = event.key.toUpperCase().charCodeAt(0) - 65;
+        const option = document.querySelector('.answer-option[data-letter="' + String.fromCharCode(65 + index) + '"]');
+        if (option) { chooseAnswer(option.dataset.letter); event.preventDefault(); }
+      } else if (event.key === "Enter" && answered) advance();
+      else if (event.key === "Escape") { moreMenu.hidden = true; settingsPanel.hidden = true; }
+    });
+  </script>
+</body>
+</html>
