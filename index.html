@@ -1,28 +1,31 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>hello world</title>
+  <title>0</title>
   <style>
     body {
       font-family: monospace;
-      max-width: 600px;
-      margin: 80px auto;
-      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
       background-color: #f4f4f0;
       color: #222;
-      line-height: 1.6;
     }
 
-    h1 {
-      border-bottom: 2px solid #222;
-      padding-bottom: 10px;
+    #count {
+      font-size: 3rem;
+      margin-bottom: 20px;
     }
 
     button {
       font-family: monospace;
+      font-size: 1.2rem;
       background: #fff;
       border: 2px solid #222;
-      padding: 6px 12px;
+      padding: 8px 16px;
       cursor: pointer;
       box-shadow: 3px 3px 0px #222;
     }
@@ -35,20 +38,17 @@
 </head>
 <body>
 
-  <h1>hello, world.</h1>
-  <p>just testing if this thing works.</p>
-  
-  <button id="btn">click me</button>
-  <p id="out"></p>
+  <div id="count">0</div>
+  <button id="btn">+</button>
 
   <script>
-    let clicks = 0;
-    const btn = document.getElementById('btn');
-    const out = document.getElementById('out');
-
-    btn.addEventListener('click', () => {
-      clicks++;
-      out.textContent = `you clicked it ${clicks} ${clicks === 1 ? 'time' : 'times'}.`;
+    let count = 0;
+    const display = document.getElementById('count');
+    
+    document.getElementById('btn').addEventListener('click', () => {
+      count++;
+      display.textContent = count;
+      document.title = count;
     });
   </script>
 
